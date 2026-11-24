@@ -68,6 +68,8 @@ export type RouteStop = {
   name: string;
   dayLabel: string;
   description?: string;
+  /** Filled from the matching itinerary day so map popups always have stay details. */
+  accommodation?: string;
   latitude: number;
   longitude: number;
   href?: string;
@@ -193,21 +195,58 @@ function fallbackMealsForDay(title: string, index: number, totalDays: number) {
   return ["Breakfast", "Lunch", "Dinner"];
 }
 
+/**
+ * Exact locations used only when a legacy trip has not yet been assigned
+ * editor-managed routeStops. Keep specific terms before their broader region
+ * so, for example, a flight to Kogatende is not shown at Kilimanjaro.
+ */
 const routeLocations = [
+  { terms: ["kilimanjaro international airport", "jro"], latitude: -3.4294, longitude: 37.0745, name: "Kilimanjaro International Airport" },
+  { terms: ["arusha airport"], latitude: -3.3678, longitude: 36.6333, name: "Arusha Airport" },
+  { terms: ["zanzibar international airport", "zanzibar airport", "ferry terminal"], latitude: -6.222, longitude: 39.225, name: "Zanzibar Airport" },
   { terms: ["prison island"], latitude: -6.151, longitude: 39.191, name: "Prison Island" },
-  { terms: ["stone town"], latitude: -6.1659, longitude: 39.2026, name: "Stone Town" },
-  { terms: ["menai"], latitude: -6.366, longitude: 39.232, name: "Menai Bay" },
+  { terms: ["stone town", "forodhani"], latitude: -6.1659, longitude: 39.2026, name: "Stone Town" },
+  { terms: ["menai", "safari blue", "kwale island"], latitude: -6.366, longitude: 39.232, name: "Menai Bay" },
+  { terms: ["mnemba", "matemwe"], latitude: -5.817, longitude: 39.411, name: "Mnemba Island" },
+  { terms: ["jozani"], latitude: -6.242, longitude: 39.407, name: "Jozani Forest" },
+  { terms: ["rock restaurant", "paje"], latitude: -6.269, longitude: 39.539, name: "Paje" },
+  { terms: ["nungwi"], latitude: -5.726, longitude: 39.298, name: "Nungwi" },
   { terms: ["spice farm"], latitude: -6.183, longitude: 39.266, name: "Zanzibar Spice Farm" },
-  { terms: ["zanzibar airport", "ferry terminal"], latitude: -6.222, longitude: 39.225, name: "Zanzibar Airport" },
+  { terms: ["zanzibar beach", "beach relaxation", "beach leisure", "hotel"], latitude: -6.207, longitude: 39.438, name: "Zanzibar East Coast" },
   { terms: ["zanzibar"], latitude: -6.1659, longitude: 39.2026, name: "Zanzibar" },
-  { terms: ["tarangire"], latitude: -3.835, longitude: 36.0, name: "Tarangire National Park" },
-  { terms: ["ngorongoro"], latitude: -3.2, longitude: 35.5, name: "Ngorongoro Conservation Area" },
+  { terms: ["rubondo"], latitude: -2.315, longitude: 31.832, name: "Rubondo Island National Park" },
+  { terms: ["mahale"], latitude: -6.27, longitude: 29.73, name: "Mahale Mountains National Park" },
+  { terms: ["kogatende", "lamai", "northern serengeti", "mara river"], latitude: -1.814, longitude: 34.808, name: "Northern Serengeti" },
+  { terms: ["grumeti", "sasakwa", "western serengeti"], latitude: -2.02, longitude: 34.78, name: "Western Serengeti" },
+  { terms: ["mwiba", "southern serengeti", "hadzabe", "datoga"], latitude: -3.014, longitude: 34.838, name: "Southern Serengeti" },
+  { terms: ["seronera", "central serengeti"], latitude: -2.434, longitude: 34.832, name: "Central Serengeti" },
   { terms: ["serengeti"], latitude: -2.333, longitude: 34.833, name: "Serengeti National Park" },
-  { terms: ["manyara"], latitude: -3.583, longitude: 35.85, name: "Lake Manyara National Park" },
-  { terms: ["kilimanjaro"], latitude: -3.067, longitude: 37.35, name: "Kilimanjaro" },
+  { terms: ["tarangire"], latitude: -3.835, longitude: 36.0, name: "Tarangire National Park" },
+  { terms: ["ngorongoro", "crater"], latitude: -3.2, longitude: 35.5, name: "Ngorongoro Conservation Area" },
+  { terms: ["lake manyara", "manyara"], latitude: -3.583, longitude: 35.85, name: "Lake Manyara National Park" },
+  { terms: ["lake eyasi", "eyasi"], latitude: -3.05, longitude: 35.03, name: "Lake Eyasi" },
+  { terms: ["lake natron", "natron"], latitude: -2.42, longitude: 36.0, name: "Lake Natron" },
+  { terms: ["oldonyo lengai"], latitude: -2.763, longitude: 35.914, name: "Ol Doinyo Lengai" },
+  { terms: ["mto wa mbu"], latitude: -3.35, longitude: 35.85, name: "Mto wa Mbu" },
+  { terms: ["moshi"], latitude: -3.3349, longitude: 37.3404, name: "Moshi" },
+  { terms: ["west kilimanjaro", "western kilimanjaro", "moru pit", "kambi ya tembo"], latitude: -3.085, longitude: 36.987, name: "West Kilimanjaro" },
+  { terms: ["marangu"], latitude: -3.279, longitude: 37.521, name: "Marangu Gate" },
+  { terms: ["machame camp"], latitude: -3.185, longitude: 37.28, name: "Machame Camp" },
+  { terms: ["machame"], latitude: -3.211, longitude: 37.239, name: "Machame Gate" },
+  { terms: ["lemosho"], latitude: -3.237, longitude: 37.232, name: "Lemosho Gate" },
+  { terms: ["rongai"], latitude: -3.112, longitude: 37.602, name: "Rongai Gate" },
+  { terms: ["shira"], latitude: -3.087, longitude: 37.292, name: "Shira Plateau" },
+  { terms: ["barranco"], latitude: -3.107, longitude: 37.343, name: "Barranco Camp" },
+  { terms: ["karanga"], latitude: -3.105, longitude: 37.363, name: "Karanga Camp" },
+  { terms: ["barafu"], latitude: -3.117, longitude: 37.374, name: "Barafu Camp" },
+  { terms: ["uhuru"], latitude: -3.0674, longitude: 37.3556, name: "Uhuru Peak" },
+  { terms: ["mweka"], latitude: -3.214, longitude: 37.366, name: "Mweka Gate" },
+  { terms: ["horombo"], latitude: -3.133, longitude: 37.442, name: "Horombo Hut" },
+  { terms: ["kibo hut"], latitude: -3.084, longitude: 37.445, name: "Kibo Hut" },
+  { terms: ["kilimanjaro"], latitude: -3.067, longitude: 37.35, name: "Mount Kilimanjaro" },
   { terms: ["mikumi"], latitude: -7.405, longitude: 37.08, name: "Mikumi National Park" },
   { terms: ["nyerere", "selous"], latitude: -7.75, longitude: 38.15, name: "Nyerere National Park" },
-  { terms: ["dar es salaam", "dar es salaam"], latitude: -6.7924, longitude: 39.2083, name: "Dar es Salaam" },
+  { terms: ["dar es salaam"], latitude: -6.7924, longitude: 39.2083, name: "Dar es Salaam" },
   { terms: ["arusha"], latitude: -3.3869, longitude: 36.683, name: "Arusha" },
 ] as const;
 
@@ -216,9 +255,22 @@ function routeStopLocation(title: string) {
   return routeLocations.find((location) => location.terms.some((term) => normalizedTitle.includes(term)));
 }
 
-function createFallbackRouteStops(itinerary: TripDetail["itinerary"]): RouteStop[] {
+export function createFallbackRouteStops(itinerary: TripDetail["itinerary"]): RouteStop[] {
   return itinerary.map((day, index) => {
-    const location = routeStopLocation([day.title, ...day.activities].join(" "))
+    // Itinerary headings commonly use “A to B”; B is the overnight or next
+    // destination, so it should win over the departure point when both exist.
+    const destinationTitle = day.title.split(/\bto\b/i).at(-1)?.trim() || day.title;
+    const headingLocation = routeStopLocation(destinationTitle);
+    const contextLocation = routeStopLocation([day.title, ...day.activities, day.accommodation].join(" "));
+    const detailedLocation = contextLocation ?? routeStopLocation(day.description);
+    const genericHeading = headingLocation?.name === "Mount Kilimanjaro"
+      || headingLocation?.name === "Zanzibar"
+      || headingLocation?.name === "Serengeti National Park";
+    const specificGenericLocation = genericHeading
+      ? routeStopLocation([day.title, ...day.activities, day.accommodation, day.description].join(" "))
+      : undefined;
+    const location = (genericHeading ? specificGenericLocation : headingLocation)
+      ?? detailedLocation
       ?? routeLocations.find((candidate) => candidate.name === "Arusha")!;
 
     return {
@@ -226,9 +278,30 @@ function createFallbackRouteStops(itinerary: TripDetail["itinerary"]): RouteStop
       name: location.name,
       dayLabel: `Day ${day.dayNumber}`,
       description: day.description,
+      accommodation: day.accommodation,
       latitude: location.latitude,
       longitude: location.longitude,
       markerLabel: String(index + 1),
+    };
+  });
+}
+
+function dayNumberFromLabel(label: string) {
+  return Number.parseInt(label.match(/\d+/)?.[0] || "", 10) || null;
+}
+
+/** Pair editor-created route stops with itinerary metadata without changing the CMS shape. */
+function attachItineraryDetails(stops: RouteStop[], itinerary: TripDetail["itinerary"]): RouteStop[] {
+  return stops.map((stop, index) => {
+    const day = itinerary.find((item) => item.dayNumber === dayNumberFromLabel(stop.dayLabel)) ?? itinerary[index];
+    if (!day) return stop;
+
+    return {
+      ...stop,
+      dayLabel: `Day ${day.dayNumber}`,
+      description: stop.description || day.description,
+      accommodation: stop.accommodation || day.accommodation,
+      markerLabel: stop.markerLabel || String(day.dayNumber),
     };
   });
 }
@@ -449,14 +522,25 @@ export async function getTripBySlug(slug: string): Promise<TripDetail | null> {
           : null,
     };
   });
-  const routeStops = normalizeRouteStops(trip.routeStops);
+  const editorRouteStops = normalizeRouteStops(trip.routeStops);
+  // A map marker is deliberately created for every itinerary day. Explicit
+  // CMS coordinates take precedence; the location resolver only fills older
+  // trips that predate routeStops.
+  const generatedRouteStops = createFallbackRouteStops(itinerary);
+  const routeStops = attachItineraryDetails(
+    generatedRouteStops.map((generatedStop, index) => {
+      const editorStop = editorRouteStops[index];
+      return editorStop ? { ...generatedStop, ...editorStop } : generatedStop;
+    }),
+    itinerary,
+  );
 
   return {
     ...trip,
     tripType: category,
     category,
     itinerary,
-    routeStops: routeStops.length > 0 ? routeStops : createFallbackRouteStops(itinerary),
+    routeStops,
     heroImage: optimizedSanityImageUrl(trip.heroImage) || '/assets/trips/trip-hero-zebras.png',
     mapImage: optimizedSanityImageUrl(trip.mapImage, 1600),
     gallery: (trip.gallery || []).map((image) => ({
