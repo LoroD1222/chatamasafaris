@@ -70,6 +70,8 @@ export type RouteStop = {
   description?: string;
   /** Filled from the matching itinerary day so map popups always have stay details. */
   accommodation?: string;
+  /** The day activity image, surfaced in the expanded route explorer. */
+  activityImage?: { url: string; alt: string } | null;
   latitude: number;
   longitude: number;
   href?: string;
@@ -279,6 +281,7 @@ export function createFallbackRouteStops(itinerary: TripDetail["itinerary"]): Ro
       dayLabel: `Day ${day.dayNumber}`,
       description: day.description,
       accommodation: day.accommodation,
+      activityImage: day.activityImage,
       latitude: location.latitude,
       longitude: location.longitude,
       markerLabel: String(index + 1),
@@ -301,6 +304,7 @@ function attachItineraryDetails(stops: RouteStop[], itinerary: TripDetail["itine
       dayLabel: `Day ${day.dayNumber}`,
       description: stop.description || day.description,
       accommodation: stop.accommodation || day.accommodation,
+      activityImage: stop.activityImage || day.activityImage,
       markerLabel: stop.markerLabel || String(day.dayNumber),
     };
   });

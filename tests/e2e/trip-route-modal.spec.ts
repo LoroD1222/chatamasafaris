@@ -18,14 +18,10 @@ for (const route of routeExamples) {
     const openRouteExplorer = page.getByRole("button", { name: "Open the full itinerary route explorer" });
     await expect(openRouteExplorer).toBeVisible();
 
-    const itineraryDays = page.locator("#itinerary article[role=button]");
+    const itineraryDays = page.locator("#itinerary article");
     const dayCount = await itineraryDays.count();
     await expect(page.locator(".trip-route-marker")).toHaveCount(dayCount);
-
-    if (dayCount > 1) {
-      await itineraryDays.nth(1).click();
-      await expect(page.locator(".trip-route-marker.is-active")).toHaveText("2");
-    }
+    await expect(page.locator("#itinerary article[role=button]")).toHaveCount(0);
 
     await openRouteExplorer.click();
     const dialog = page.getByRole("dialog", { name: "Explore the complete itinerary route" });
@@ -34,6 +30,7 @@ for (const route of routeExamples) {
     await expect(fitRoute).toBeVisible();
     await fitRoute.click();
     await expect(dialog.getByText("Accommodation")).toBeVisible();
+    await expect(dialog.locator("figure img")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await openRouteExplorer.click();

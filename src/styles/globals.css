@@ -88,8 +88,8 @@ img {
   place-items: center;
   border: 3px solid #FFF8F0;
   border-radius: 9999px;
-  background: #173D35;
-  box-shadow: 0 7px 18px rgba(23, 61, 53, 0.3);
+  background: #403028;
+  box-shadow: 0 7px 18px rgba(64, 48, 40, 0.3);
   color: #FFF8F0;
   font-size: 13px;
   font-weight: 700;
@@ -99,8 +99,8 @@ img {
 
 .trip-route-marker.is-active {
   background: #E0B880;
-  color: #173D35;
-  box-shadow: 0 0 0 5px rgba(224, 184, 128, 0.36), 0 8px 20px rgba(23, 61, 53, 0.34);
+  color: #403028;
+  box-shadow: 0 0 0 5px rgba(224, 184, 128, 0.36), 0 8px 20px rgba(64, 48, 40, 0.34);
   transform: scale(1.12);
 }
 

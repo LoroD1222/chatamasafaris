@@ -257,7 +257,7 @@ export function TripDetailPage({ dictionary, trip, similarTrips = [] }: TripDeta
           </section>
 
           <section id="tour-details" className="mx-auto grid max-w-[1200px] scroll-mt-[82px] gap-8 px-6 pb-[48px] md:pb-[84px] lg:grid-cols-[minmax(0,879px)_1fr]">
-            <TripRouteExperience stops={routeStops} activeStopId={activeRouteStopId} onStopSelect={setActiveRouteStopId} />
+            <TripRouteExperience stops={routeStops} activeStopId={activeRouteStopId} onStopSelect={setActiveRouteStopId} activityImageFallbacks={gallerySlides} />
             <aside className="relative z-[100] self-center rounded-[10px] border border-[rgba(224,123,57,0.25)] bg-white p-8 shadow-[0_20px_45px_rgba(64,48,40,0.12)] lg:-ml-[200px] lg:w-[calc(100%+200px)]">
               <h2 className="border-b border-[#403028]/18 pb-5 text-[24px] font-semibold leading-[1.18]">Is this tour for me?</h2>
               <div className="border-b border-[#403028]/13 py-5">
@@ -273,7 +273,7 @@ export function TripDetailPage({ dictionary, trip, similarTrips = [] }: TripDeta
             </aside>
           </section>
 
-          <ItinerarySection itineraryDays={itineraryDays} gallerySlides={gallerySlides} routeStops={routeStops} activeStopId={activeRouteStopId} onStopSelect={setActiveRouteStopId} />
+          <ItinerarySection itineraryDays={itineraryDays} gallerySlides={gallerySlides} />
           <IncludedSection dictionary={dictionary} includedItems={includedItems} excludedItems={excludedItems} priceTiers={priceTiers} />
         </div>
         <BestTimeSection dictionary={dictionary} seasons={seasons} />
@@ -640,7 +640,17 @@ function OverviewText({ trip }: { trip: TripDetail }) {
   );
 }
 
-function TripRouteExperience({ stops, activeStopId, onStopSelect }: { stops: RouteStop[]; activeStopId: string; onStopSelect: (stopId: string) => void }) {
+function TripRouteExperience({
+  stops,
+  activeStopId,
+  onStopSelect,
+  activityImageFallbacks,
+}: {
+  stops: RouteStop[];
+  activeStopId: string;
+  onStopSelect: (stopId: string) => void;
+  activityImageFallbacks: { src: string; alt: string }[];
+}) {
   const [isRouteModalOpen, setIsRouteModalOpen] = useState(false);
   const activeStop = stops.find((stop) => stop.id === activeStopId) || stops[0];
 
@@ -648,18 +658,18 @@ function TripRouteExperience({ stops, activeStopId, onStopSelect }: { stops: Rou
 
   return (
     <div>
-      <div className="relative z-0 aspect-[879/705] overflow-hidden rounded-[14px] border border-[#173D35]/15 bg-[#FFF8F0] shadow-[0_18px_42px_rgba(23,61,53,0.14)]">
+      <div className="relative z-0 aspect-[879/705] overflow-hidden rounded-[14px] border border-[#403028]/15 bg-[#FFF8F0] shadow-[0_18px_42px_rgba(64,48,40,0.14)]">
         <TripRouteMap stops={stops} activeStopId={activeStop.id} onStopSelect={onStopSelect} onMapActivate={() => setIsRouteModalOpen(true)} />
         <button
           type="button"
           onClick={() => setIsRouteModalOpen(true)}
-          className="absolute left-4 top-4 rounded-full border border-[#E0B880]/60 bg-[#173D35]/95 px-4 py-2 text-[12px] font-bold text-[#FFF8F0] shadow-[0_8px_20px_rgba(23,61,53,0.28)] transition hover:bg-[#173D35] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E0B880] focus-visible:ring-offset-2"
+          className="absolute left-4 top-4 rounded-full border border-[#E0B880]/60 bg-[#403028]/95 px-4 py-2 text-[12px] font-bold text-[#FFF8F0] shadow-[0_8px_20px_rgba(64,48,40,0.28)] transition hover:bg-[#403028] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E0B880] focus-visible:ring-offset-2"
           aria-label="Open the full itinerary route explorer"
         >
           Click map to explore route
         </button>
       </div>
-      <TripRouteModal open={isRouteModalOpen} onOpenChange={setIsRouteModalOpen} stops={stops} activeStopId={activeStop.id} onStopSelect={onStopSelect} />
+      <TripRouteModal open={isRouteModalOpen} onOpenChange={setIsRouteModalOpen} stops={stops} activeStopId={activeStop.id} onStopSelect={onStopSelect} activityImageFallbacks={activityImageFallbacks} />
     </div>
   );
 }
@@ -687,17 +697,11 @@ export function ItinerarySection({
   gallerySlides,
   heading = "Trip Itinerary",
   showHeading = true,
-  routeStops = [],
-  activeStopId = "",
-  onStopSelect,
 }: {
   itineraryDays: ItineraryDayCard[];
   gallerySlides: { src: string; alt: string }[];
   heading?: string;
   showHeading?: boolean;
-  routeStops?: RouteStop[];
-  activeStopId?: string;
-  onStopSelect?: (stopId: string) => void;
 }) {
   const days = itineraryDays.length > 0 ? itineraryDays : [{ key: "empty-day-1", day: "DAY 1", title: "Arrival", description: "", activities: ["Arrival transfer"], meals: ["Dinner"], activityImage: null, accommodation: "", accommodationImage: null }];
   const activitySlides = dedupeImages([...gallerySlides, ...itineraryActivitySlides]);
@@ -714,25 +718,9 @@ export function ItinerarySection({
         {days.map((day, index) => {
           const activityImage = day.activityImage || activitySlides[index % activitySlides.length] || itineraryActivitySlides[0];
           const accommodationImage = day.accommodationImage;
-          const dayNumber = Number.parseInt(day.day.match(/\d+/)?.[0] || "", 10);
-          const routeStop = routeStops.find((stop) => Number.parseInt(stop.dayLabel.match(/\d+/)?.[0] || "", 10) === dayNumber);
-          const selectsRouteStop = routeStop && onStopSelect;
-          const isSelectedStop = routeStop?.id === activeStopId;
 
           return (
-            <article
-              key={day.key}
-              className={cn("grid overflow-hidden rounded-[22px] border bg-white p-5 shadow-[0_18px_45px_rgba(64,48,40,0.08)] transition md:p-6 lg:grid-cols-[minmax(0,0.94fr)_minmax(0,1.06fr)]", isSelectedStop ? "border-[#173D35] ring-2 ring-[#E0B880]/70" : "border-[#E0B880]/30", selectsRouteStop && "cursor-pointer hover:border-[#173D35]/55")}
-              role={selectsRouteStop ? "button" : undefined}
-              tabIndex={selectsRouteStop ? 0 : undefined}
-              aria-label={selectsRouteStop ? `Highlight ${routeStop.dayLabel} on the route map: ${routeStop.name}` : undefined}
-              onClick={() => routeStop && onStopSelect?.(routeStop.id)}
-              onKeyDown={(event) => {
-                if (!routeStop || !onStopSelect || (event.key !== "Enter" && event.key !== " ")) return;
-                event.preventDefault();
-                onStopSelect(routeStop.id);
-              }}
-            >
+            <article key={day.key} className="grid overflow-hidden rounded-[22px] border border-[#E0B880]/30 bg-white p-5 shadow-[0_18px_45px_rgba(64,48,40,0.08)] md:p-6 lg:grid-cols-[minmax(0,0.94fr)_minmax(0,1.06fr)]">
               <div className={cn("grid min-h-[460px] gap-6 lg:min-h-[680px] lg:pr-10", accommodationImage && "lg:grid-rows-2")}>
                 <ItineraryImage image={activityImage} sizes="(min-width: 1024px) 520px, 100vw" label="Activity" className={cn("min-h-[220px] rounded-[18px]", accommodationImage ? "lg:min-h-[320px]" : "lg:min-h-[680px]")} />
                 {accommodationImage ? <ItineraryImage image={accommodationImage} sizes="(min-width: 1024px) 520px, 100vw" label="Accommodation" className="min-h-[220px] rounded-[18px] lg:min-h-[320px]" /> : null}
