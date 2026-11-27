@@ -41,9 +41,26 @@ export function SiteFooter({ locale, dictionary }: { locale: Locale; dictionary:
           ))}
         </nav>
         <div className="h-px w-full bg-astra-cocoa/15" />
-        <div className="flex w-full flex-col items-center gap-4 text-center text-xs leading-4 text-astra-brown/75 md:flex-row md:justify-between md:text-left">
-          <p>{dictionary.footer.copyright}</p>
-          <nav className="flex flex-wrap justify-center gap-4 md:justify-end" aria-label="Legal">
+        <div className="flex w-full flex-col items-center gap-4 text-center text-xs leading-4 text-astra-brown/75 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:text-left">
+          <p className="md:justify-self-start">{dictionary.footer.copyright}</p>
+          <a
+            href="https://www.safaridigital.co.tz/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Website by Safari Digital"
+            className="group inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 font-medium transition-[background-color,color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-astra-gold/10 hover:text-astra-cocoa active:translate-y-0 active:scale-[0.98] active:bg-astra-gold/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-astra-gold focus-visible:ring-offset-2 focus-visible:ring-offset-astra-cream motion-reduce:transform-none motion-reduce:transition-none md:justify-self-center"
+          >
+            <span>Website by</span>
+            <Image
+              src="/assets/safari-digital-elephant.svg"
+              alt=""
+              width={22}
+              height={17}
+              aria-hidden="true"
+              className="h-[17px] w-[22px] origin-bottom transition-transform duration-200 ease-out group-hover:-rotate-3 group-hover:scale-110 group-active:rotate-0 group-active:scale-95 motion-reduce:transform-none motion-reduce:transition-none"
+            />
+          </a>
+          <nav className="flex flex-wrap justify-center gap-4 md:justify-self-end" aria-label="Legal">
             {dictionary.footer.legalLinks.map((item) => (
               <a key={item.label} href={item.href} className="transition hover:text-astra-gold">
                 {item.label}
