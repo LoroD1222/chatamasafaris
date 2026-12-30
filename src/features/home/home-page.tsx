@@ -7,6 +7,7 @@ import { SiteFinalCta } from "@/components/layouts/site-final-cta";
 import { PlannerDialogButton } from "@/components/planner/planner-dialog";
 import { Button } from "@/components/ui/button";
 import { FaqList } from "@/features/home/faq-list";
+import { HeroMedia } from "@/features/home/hero-media";
 import { LeadPlanner } from "@/features/home/lead-planner";
 import type { TripCard } from "@/features/trips/trip-data";
 import type { Locale } from "@/i18n/config";
@@ -105,12 +106,8 @@ function HeroSection({ dictionary }: { dictionary: HomeDictionary }) {
   return (
     <section className="relative overflow-hidden bg-astra-cocoa text-white md:min-h-[543px]">
       <div className="absolute inset-x-0 bottom-0 h-[calc(100%-286px)] bg-astra-cream md:hidden" />
-      <div className="absolute inset-0 hidden md:block">
-        <Image src={dictionary.hero.image.src} alt={dictionary.hero.image.alt} fill priority quality={PHOTO_QUALITY} sizes="100vw" className="object-cover object-[center_65%]" />
-        <div className="absolute inset-0 bg-[linear-gradient(69deg,#403028_27%,rgba(64,48,40,0)_69%)]" />
-      </div>
-      <div className="container relative grid max-w-[1112px] gap-0 md:min-h-[543px] md:items-center md:gap-8 md:py-14 lg:grid-cols-[627px_365px] lg:gap-[75px]">
-        <div className="relative -mx-4 bg-astra-cocoa px-4 pb-6 pt-[52px] md:mx-0 md:max-w-[640px] md:bg-transparent md:px-0 md:py-0">
+      <div className="container grid max-w-[1112px] gap-0 md:min-h-[543px] md:items-center md:gap-8 md:py-14 lg:grid-cols-[627px_365px] lg:gap-[75px]">
+        <div className="relative z-10 -mx-4 bg-astra-cocoa px-4 pb-6 pt-[52px] md:mx-0 md:max-w-[640px] md:bg-transparent md:px-0 md:py-0">
           <div className="relative">
             <p className="text-[13px] font-bold uppercase leading-[1.6] tracking-[0.05em] text-astra-gold">
               {dictionary.hero.eyebrow}
@@ -138,13 +135,7 @@ function HeroSection({ dictionary }: { dictionary: HomeDictionary }) {
             </div>
           </div>
         </div>
-        <div className="relative -mx-4 md:hidden">
-          <div className="relative h-[214px] overflow-hidden">
-            <Image src={dictionary.hero.image.src} alt={dictionary.hero.image.alt} fill priority quality={PHOTO_QUALITY} sizes="100vw" className="object-cover object-[center_65%]" />
-            <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-astra-cocoa to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-astra-cocoa" />
-          </div>
-        </div>
+        <HeroMedia image={dictionary.hero.image} />
         <LeadPlanner planner={dictionary.planner} sectionId="planner" className="relative z-10 mb-10 mt-[-38px] w-full md:mb-0 md:mt-0" />
       </div>
     </section>
